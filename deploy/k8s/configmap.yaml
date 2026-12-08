@@ -42,6 +42,11 @@ data:
   CALC_GRPC_HOST: "calc:50051"
   OCR_GRPC_HOST: "ocr:50052"
 
+  # Mail Configuration (set MAIL_MAILER to "resend" in production with RESEND_API_KEY in secret.yaml)
+  MAIL_MAILER: "log"
+  MAIL_FROM_ADDRESS: "noreply@pens-assistant.com"
+  MAIL_FROM_NAME: "Pens-Assistant"
+
   # Laravel Reverb WebSocket Server Configuration
   BROADCAST_CONNECTION: "reverb"
   REVERB_APP_ID: "pens-assistant-reverb"

@@ -5,7 +5,10 @@ namespace Tests\Feature\Settings;
 use App\Models\User;
 use App\Models\UserNotificationChannel;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Mail\Transport\ArrayTransport;
+use Illuminate\Mail\Transport\ResendTransport;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
 class NotificationChannelTest extends TestCase
@@ -78,5 +81,37 @@ class NotificationChannelTest extends TestCase
         $response->assertJson([
             'success' => true,
         ]);
+    }
+
+    public function test_user_can_send_test_email_notification(): void
+    {
+        /** @var ArrayTransport $transport */
+        $transport = Mail::mailer('array')->getSymfonyTransport();
+        $transport->flush();
+
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)->postJson('/settings/notifications/test', [
+            'channel' => 'email',
+        ]);
+
+        $response->assertStatus(200);
+        $response->assertJson([
+            'success' => true,
+        ]);
+
+        $messages = $transport->messages();
+        $this->assertCount(1, $messages);
+        $this->assertSame($user->email, $messages->first()->getEnvelope()->getRecipients()[0]->getAddress());
+    }
+
+    public function test_resend_mailer_transport_can_be_resolved(): void
+    {
+        config()->set('services.resend.key', 're_test_123456789');
+        Mail::purge('resend');
+
+        $transport = Mail::mailer('resend')->getSymfonyTransport();
+
+        $this->assertInstanceOf(ResendTransport::class, $transport);
     }
 }

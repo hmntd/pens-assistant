@@ -24,6 +24,7 @@
         "laravel/wayfinder": "^0.1.14",
         "predis/predis": "^3.6",
         "pusher/pusher-php-server": "^7.3",
+        "resend/resend-php": "^1.20",
         "socialiteproviders/microsoft-azure": "^5.2",
         "spatie/laravel-permission": "^8.3"
     },
