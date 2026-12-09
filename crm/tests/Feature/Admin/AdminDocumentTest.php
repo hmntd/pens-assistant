@@ -7,6 +7,7 @@ use App\Models\User;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class AdminDocumentTest extends TestCase
@@ -108,5 +109,54 @@ class AdminDocumentTest extends TestCase
 
         $responseIndex = $this->actingAs($regularUser)->getJson(route('admin.documents.index'));
         $responseIndex->assertStatus(Response::HTTP_FORBIDDEN);
+    }
+
+    public function test_admin_can_download_document_from_configured_disk(): void
+    {
+        Storage::fake();
+        Storage::put('documents/admin-dl.pdf', '%PDF-1.4 admin');
+
+        $admin = User::factory()->create();
+        $admin->assignRole('admin');
+
+        $regularUser = User::factory()->create();
+        $doc = Document::create([
+            'user_id' => $regularUser->id,
+            'file_path' => 'documents/admin-dl.pdf',
+            'original_filename' => 'admin-dl.pdf',
+            'document_type' => 'income_certificate',
+            'status' => 'completed',
+        ]);
+
+        $response = $this->actingAs($admin)->get(route('admin.documents.download', ['id' => $doc->id]));
+
+        $response->assertStatus(Response::HTTP_OK);
+        $response->assertDownload('admin-dl.pdf');
+    }
+
+    public function test_admin_document_index_and_show_use_persisted_file_size(): void
+    {
+        $admin = User::factory()->create();
+        $admin->assignRole('admin');
+
+        $regularUser = User::factory()->create();
+        $doc = Document::create([
+            'user_id' => $regularUser->id,
+            'file_path' => 'documents/remote-only.pdf',
+            'original_filename' => 'remote-only.pdf',
+            'file_size' => 2048,
+            'document_type' => 'income_certificate',
+            'status' => 'completed',
+        ]);
+
+        $indexResponse = $this->actingAs($admin)->getJson(route('admin.documents.index'));
+        $indexResponse->assertStatus(Response::HTTP_OK)
+            ->assertJsonPath('data.data.0.file_size', 2048)
+            ->assertJsonPath('data.data.0.formatted_file_size', '2 KB');
+
+        $showResponse = $this->actingAs($admin)->getJson(route('admin.documents.show', ['id' => $doc->id]));
+        $showResponse->assertStatus(Response::HTTP_OK)
+            ->assertJsonPath('data.file_size', 2048)
+            ->assertJsonPath('data.formatted_file_size', '2 KB');
     }
 }

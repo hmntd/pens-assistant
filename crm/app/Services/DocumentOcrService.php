@@ -27,10 +27,14 @@ class DocumentOcrService
         $document->update(['status' => 'processing']);
         event(new DocumentStatusUpdated($document, 'processing'));
 
-        $fullPath = storage_path('app/'.$document->file_path);
-        $fileBytes = file_exists($fullPath) ? file_get_contents($fullPath) : '';
-        if (empty($fileBytes) && Storage::disk('local')->exists($document->file_path)) {
-            $fileBytes = Storage::disk('local')->get($document->file_path);
+        $fileBytes = '';
+        if (Storage::exists($document->file_path)) {
+            $fileBytes = Storage::get($document->file_path) ?? '';
+        } elseif (config('filesystems.default') === 'local') {
+            $legacyPath = storage_path('app/'.$document->file_path);
+            if (file_exists($legacyPath)) {
+                $fileBytes = file_get_contents($legacyPath) ?: '';
+            }
         }
 
         $extension = pathinfo($document->original_filename, PATHINFO_EXTENSION);

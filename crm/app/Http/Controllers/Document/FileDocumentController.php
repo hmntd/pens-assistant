@@ -27,16 +27,16 @@ class FileDocumentController extends Controller
 
         $document = $query->find($id);
 
-        if (! $document || ! Storage::disk('local')->exists($document->file_path)) {
+        if (! $document || ! Storage::exists($document->file_path)) {
             return response()->json([
                 'status' => 'error',
                 'message' => 'Document file not found.',
             ], Response::HTTP_NOT_FOUND);
         }
 
-        $mimeType = Storage::disk('local')->mimeType($document->file_path) ?: 'application/octet-stream';
+        $mimeType = Storage::mimeType($document->file_path) ?: 'application/octet-stream';
 
-        return Storage::disk('local')->response($document->file_path, $document->original_filename, [
+        return Storage::response($document->file_path, $document->original_filename, [
             'Content-Type' => $mimeType,
             'Content-Disposition' => 'inline; filename="'.$document->original_filename.'"',
         ]);
