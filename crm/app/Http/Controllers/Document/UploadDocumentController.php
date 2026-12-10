@@ -35,12 +35,22 @@ class UploadDocumentController extends Controller
 
         $file = $request->file('file');
         $originalFilename = $file->getClientOriginalName();
-        $storedPath = $file->store('documents/'.$user->id, 'local');
+        $fileSize = $file->getSize() !== false ? (int) $file->getSize() : null;
+        $storedPath = $file->store('documents/'.$user->id);
+
+        if ($storedPath === false) {
+            if ($request->wantsJson()) {
+                return response()->json(['message' => 'Failed to store uploaded file.'], Response::HTTP_INTERNAL_SERVER_ERROR);
+            }
+
+            return redirect()->back()->withErrors(['file' => 'Failed to store uploaded file.']);
+        }
 
         $document = Document::create([
             'user_id' => $user->id,
             'file_path' => $storedPath,
             'original_filename' => $originalFilename,
+            'file_size' => $fileSize,
             'document_type' => $request->input('document_type', 'trudova_auto'),
             'status' => 'pending',
         ]);

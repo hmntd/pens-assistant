@@ -32,8 +32,8 @@ class DeleteDocumentController extends Controller
             ], Response::HTTP_NOT_FOUND);
         }
 
-        if (Storage::disk('local')->exists($document->file_path)) {
-            Storage::disk('local')->delete($document->file_path);
+        if (Storage::exists($document->file_path)) {
+            Storage::delete($document->file_path);
         }
 
         $document->delete();
