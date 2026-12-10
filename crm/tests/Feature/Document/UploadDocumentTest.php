@@ -19,7 +19,7 @@ class UploadDocumentTest extends TestCase
     {
         parent::setUp();
         $this->seed(RoleSeeder::class);
-        Storage::fake('local');
+        Storage::fake();
     }
 
     public function test_authenticated_user_can_upload_document_and_process_ocr(): void
@@ -55,5 +55,8 @@ class UploadDocumentTest extends TestCase
             'original_filename' => 'income_cert_2024.pdf',
             'status' => 'completed',
         ]);
+
+        $this->assertNotNull($response->json('data.document.file_size'));
+        Storage::assertExists($response->json('data.document.file_path'));
     }
 }

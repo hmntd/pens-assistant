@@ -22,8 +22,7 @@ class AdminShowDocumentController extends Controller
 
         /** @var User|null $owner */
         $owner = $doc->user;
-        $fullPath = storage_path("app/{$doc->file_path}");
-        $fileSizeBytes = file_exists($fullPath) ? (int) filesize($fullPath) : 0;
+        $fileSizeBytes = $doc->resolveFileSize();
         /** @var RecognizedDocument|null $recognized */
         $recognized = $doc->recognizedDocument;
 

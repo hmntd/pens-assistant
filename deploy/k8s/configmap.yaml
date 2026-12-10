@@ -47,6 +47,12 @@ data:
   MAIL_FROM_ADDRESS: "noreply@pens-assistant.com"
   MAIL_FROM_NAME: "Pens-Assistant"
 
+  # Storage Configuration (set FILESYSTEM_DISK to "s3" in production with AWS credentials in secret.yaml)
+  FILESYSTEM_DISK: "local"
+  AWS_DEFAULT_REGION: "eu-central-1"
+  AWS_BUCKET: ""
+  AWS_USE_PATH_STYLE_ENDPOINT: "false"
+
   # Laravel Reverb WebSocket Server Configuration
   BROADCAST_CONNECTION: "reverb"
   REVERB_APP_ID: "pens-assistant-reverb"
